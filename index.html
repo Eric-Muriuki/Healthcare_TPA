@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthcare Platform Dashboard</title>
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#f5f6fa; }
+.container { display:flex; height:100vh; }
+.sidebar { width:250px; background:#2f3640; color:#f5f6fa; padding:20px; overflow-y:auto; position:relative; }
+.sidebar h2 { text-align:center; margin-bottom:20px; }
+.sidebar ul { list-style:none; padding:0; }
+.sidebar li { margin-bottom:10px; }
+.sidebar button { width:100%; padding:10px; border:none; background:#353b48; color:#f5f6fa; cursor:pointer; text-align:left; border-radius:5px; transition:0.2s; }
+.sidebar button:hover { background:#40739e; }
+main { flex:1; padding:20px; overflow-y:auto; background:#f5f6fa; }
+h1 { color:#2f3640; }
+input, select, textarea, button { padding:5px; margin:5px 0; }
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+table, th, td { border:1px solid #ccc; }
+th, td { padding:8px; text-align:left; }
+#notification-bell { cursor:pointer; font-size:20px; text-align:center; margin:10px 0; }
+#notifications-panel { position:absolute; top:50px; left:260px; width:300px; max-height:400px; background:white; border:1px solid #ccc; overflow-y:auto; display:none; color:black; }
+#notifications-panel ul { list-style:none; padding:0; margin:0; }
+#notifications-panel li { padding:10px; border-bottom:1px solid #eee; }
+.hidden { display:none; }
+button { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+<aside class="sidebar">
+<h2>Dashboard</h2>
+<nav>
+<ul>
+<li><button onclick="loadPage('auth')">🔐 Authentication</button></li>
+<li><button onclick="loadPage('profile')">👤 My Profile</button></li>
+<li><button onclick="loadPage('enrollment')">📇 Enrollment & Policy Management</button></li>
+<li><button onclick="loadPage('provider')">🏥 Provider Network Management</button></li>
+<li><button onclick="loadPage('preauth')">💳 Pre-Authorization</button></li>
+<li><button onclick="loadPage('claims')">📄 Claims Management</button></li>
+<li><button onclick="loadPage('finance')">💰 Finance & Settlement</button></li>
+<li><button onclick="loadPage('reporting')">📊 Reporting & Compliance</button></li>
+<li><button onclick="loadPage('support')">💬 Support & Communication</button></li>
+<li><button onclick="loadPage('admin')">⚙️ System Administration</button></li>
+<li><button onclick="loadPage('integration')">🧩 Integrations & API Hub</button></li>
+</ul>
+</nav>
+<div id="notification-bell" onclick="toggleNotifications()">🔔 <span id="notif-count">0</span></div>
+<div id="notifications-panel" class="hidden">
+<ul id="notif-list"></ul>
+</div>
+</aside>
+
+<main id="main-content">
+<h1>Welcome to the Dashboard</h1>
+<p>Select a module from the sidebar to begin.</p>
+</main>
+</div>
+
+<script>
+// Global arrays
+window.members=[{id:1,name:"Jane Doe",email:"jane@example.com"},{id:2,name:"John Smith",email:"john@example.com"}];
+window.preauthRequests=[];
+window.claimsQueue=[];
+window.notifications=[];
+
+// Load module pages
+function loadPage(module){
+const content=document.getElementById('main-content');
+switch(module){
+case 'auth':
+content.innerHTML=`<h1>🔐 Authentication</h1>
+<h3>Login / Logout</h3>
+<form id="login-form">
+<input type="text" placeholder="Username" required><br>
+<input type="password" placeholder="Password" required><br>
+<button type="submit">Login</button>
+</form>
+<h3>Forgot Password</h3>
+<form id="forgot-form">
+<input type="email" placeholder="Email" required><br>
+<button type="submit">Reset Password</button>
+</form>
+<h3>Multi-Factor Authentication</h3>
+<p>Enter OTP sent to your email / phone.</p>
+<input type="text" placeholder="OTP"><button>Verify</button>`;
+break;
+case 'profile':
+content.innerHTML=`<h1>👤 My Profile</h1>
+<form>
+<label>Name:</label><input type="text" value="John Doe"><br>
+<label>Email:</label><input type="email" value="john@example.com"><br>
+<label>Phone:</label><input type="text" value="+1234567890"><br>
+<button>Update Profile</button>
+</form>
+<h3>Change Password</h3>
+<form>
+<input type="password" placeholder="Old Password" required><br>
+<input type="password" placeholder="New Password" required><br>
+<input type="password" placeholder="Confirm Password" required><br>
+<button>Change Password</button>
+</form>`;
+break;
+case 'enrollment':
+content.innerHTML=`<h1>📇 Enrollment & Policy Management</h1>
+<h3>Upload Policy Data</h3>
+<form id="upload-csv">
+<input type="file" accept=".csv" id="csv-file">
+<button type="button" onclick="uploadCSV()">Upload CSV</button>
+</form>
+<h3>Member Database</h3>
+<input type="text" id="member-search" placeholder="Search Members" oninput="searchMembers()">
+<table border="1" id="member-table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody></tbody></table>`;
+renderMembersTable();
+break;
+case 'provider':
+content.innerHTML=`<h1>🏥 Provider Network Management</h1>
+<button>Provider Registration</button>
+<button>Empanelment Approval</button>
+<button>Tariff / Package Management</button>
+<button>Provider Directory</button>
+<button>SLA / Contract Management</button>`;
+break;
+case 'preauth':
+content.innerHTML=`<h1>💳 Pre-Authorization (Cashless Processing)</h1>
+<h3>Submit Pre-Auth Request</h3>
+<form id="preauth-form">
+<input type="text" id="pre-patient" placeholder="Patient Name" required><br>
+<input type="text" id="pre-diagnosis" placeholder="Diagnosis" required><br>
+<input type="number" id="pre-cost" placeholder="Estimated Cost" required><br>
+<input type="file" id="pre-file"><br>
+<button type="submit">Submit Request</button>
+</form>
+<h3>Pre-Auth Queue</h3>
+<table border="1" id="preauth-table"><thead><tr><th>Patient</th><th>Diagnosis</th><th>Cost</th><th>File</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table>`;
+renderPreAuthTable();
+document.getElementById('preauth-form').onsubmit=function(e){
+e.preventDefault();
+const patient=document.getElementById('pre-patient').value;
+const diagnosis=document.getElementById('pre-diagnosis').value;
+const cost=document.getElementById('pre-cost').value;
+const fileName=document.getElementById('pre-file').files[0]?.name || "No file";
+window.preauthRequests.push({patient,diagnosis,cost,fileName,status:"Pending"});
+renderPreAuthTable();
+this.reset();
+addNotification(`Pre-Auth request submitted for ${patient}`);
+};
+break;
+case 'claims':
+content.innerHTML=`<h1>📄 Claims Management</h1>
+<h3>Claim Submission</h3>
+<form id="claim-form">
+<input type="text" id="claim-patient" placeholder="Patient Name" required><br>
+<input type="file" id="claim-file1"><br>
+<input type="file" id="claim-file2"><br>
+<button type="submit">Submit Claim</button>
+</form>
+<h3>Claims Queue</h3>
+<table border="1" id="claims-table"><thead><tr><th>Patient</th><th>Files</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table>`;
+renderClaimsTable();
+document.getElementById('claim-form').onsubmit=function(e){
+e.preventDefault();
+const patient=document.getElementById('claim-patient').value;
+const files=[document.getElementById('claim-file1').files[0]?.name || "No file",document.getElementById('claim-file2').files[0]?.name || "No file"].join(", ");
+window.claimsQueue.push({patient,files,status:"Pending"});
+renderClaimsTable();
+this.reset();
+addNotification(`Claim submitted for ${patient}`);
+};
+break;
+case 'finance': content.innerHTML=`<h1>💰 Finance & Settlement</h1>
+<button>Pending Payments</button>
+<button>Scheduled Payments</button>
+<button>Completed Transactions</button>
+<button>Manual Payment Entry</button>
+<button>Generate Settlement Slip</button>
+<button>Reconciliation Reports</button>`; break;
+case 'reporting': content.innerHTML=`<h1>📊 Reporting & Compliance</h1>
+<button>MIS Dashboard</button>
+<button>Fraud Detection</button>
+<button>Compliance Reports</button>
+<button>Audit Logs</button>
+<button>Data Export / API Access</button>`; break;
+case 'support': content.innerHTML=`<h1>💬 Support & Communication</h1>
+<button>Raise Support Ticket</button>
+<button>Ticket Tracker</button>
+<button>Member Inquiry Portal</button>
+<button>Notification Center</button>
+<button>Chat / Email Communication</button>`; break;
+case 'admin': content.innerHTML=`<h1>⚙️ System Administration</h1>
+<button>User Management</button>
+<button>Access Control & RBAC</button>
+<button>System Configuration</button>
+<button>Audit & Logs</button>
+<button>Data Backup / Archival</button>
+<button>Security & Compliance Settings</button>`; break;
+case 'integration': content.innerHTML=`<h1>🧩 Integrations & API Hub</h1>
+<button>Insurer Data API</button>
+<button>Hospital Portal API</button>
+<button>Payment Gateway Integration</button>
+<button>Document Management System API</button>
+<button>HL7 / FHIR Health Data Exchange</button>`; break;
+default: content.innerHTML=`<h1>Welcome to the Dashboard</h1>`;
+}
+}
+
+// --------------- Member Table ----------------
+function renderMembersTable(){
+const tbody=document.getElementById('member-table')?.getElementsByTagName('tbody')[0];
+if(!tbody) return;
+tbody.innerHTML="";
+window.members.forEach(m=>{
+const row=tbody.insertRow();
+row.insertCell(0).innerText=m.id;
+row.insertCell(1).innerText=m.name; row.cells[1].contentEditable="true";
+row.insertCell(2).innerText=m.email; row.cells[2].contentEditable="true";
+const btnCell=row.insertCell(3);
+const btn=document.createElement("button");
+btn.innerText="Save"; btn.onclick=()=>saveRow(btn);
+btnCell.appendChild(btn);
+});
+}
+function saveRow(button){
+const row=button.parentElement.parentElement;
+const id=row.cells[0].innerText;
+const name=row.cells[1].innerText;
+const email=row.cells[2].innerText;
+const member=window.members.find(m=>m.id==id);
+if(member){member.name=name; member.email=email; alert(`Member ${id} saved successfully!`);}
+}
+function searchMembers(){
+const filter=document.getElementById('member-search').value.toLowerCase();
+const table=document.getElementById('member-table')?.getElementsByTagName('tbody')[0];
+if(!table) return;
+Array.from(table.rows).forEach(row=>{
+const name=row.cells[1].innerText.toLowerCase();
+const email=row.cells[2].innerText.toLowerCase();
+row.style.display=(name.includes(filter)||email.includes(filter))?'':'none';
+});
+}
+function uploadCSV(){
+const fileInput=document.getElementById('csv-file');
+const file=fileInput.files[0];
+if(!file) return alert("Select a CSV file first.");
+const reader=new FileReader();
+reader.onload=function(e){
+const lines=e.target.result.split("\n");
+lines.forEach((line,index)=>{
+if(index===0) return;
+const [id,name,email]=line.split(",");
+if(id&&name&&email) window.members.push({id:parseInt(id),name,email});
+});
+renderMembersTable();
+alert("CSV uploaded successfully!");
+};
+reader.readAsText(file);
+}
+
+// --------------- PreAuth -----------------
+function renderPreAuthTable(){
+const tbody=document.getElementById('preauth-table')?.getElementsByTagName('tbody')[0];
+if(!tbody) return;
+tbody.innerHTML="";
+window.preauthRequests.forEach((req,i)=>{
+const row=tbody.insertRow();
+row.insertCell(0).innerText=req.patient;
+row.insertCell(1).innerText=req.diagnosis;
+row.insertCell(2).innerText=req.cost;
+row.insertCell(3).innerText=req.fileName;
+row.insertCell(4).innerText=req.status;
+const actionCell=row.insertCell(5);
+if(req.status==="Pending"){
+const approveBtn=document.createElement("button"); approveBtn.innerText="Approve"; approveBtn.onclick=()=>updatePreAuthStatus(i,"Approved");
+const rejectBtn=document.createElement("button"); rejectBtn.innerText="Reject"; rejectBtn.onclick=()=>updatePreAuthStatus(i,"Rejected");
+actionCell.appendChild(approveBtn); actionCell.appendChild(rejectBtn);
+}else{actionCell.innerText="-";}
+});
+}
+function updatePreAuthStatus(i,status){
+window.preauthRequests[i].status=status; renderPreAuthTable(); addNotification(`Pre-Auth request for ${window.preauthRequests[i].patient} ${status}`);
+}
+
+// --------------- Claims -----------------
+function renderClaimsTable(){
+const tbody=document.getElementById('claims-table')?.getElementsByTagName('tbody')[0];
+if(!tbody) return; tbody.innerHTML="";
+window.claimsQueue.forEach((c,i)=>{
+const row=tbody.insertRow();
+row.insertCell(0).innerText=c.patient;
+row.insertCell(1).innerText=c.files;
+row.insertCell(2).innerText=c.status;
+const actionCell=row.insertCell(3);
+if(c.status==="Pending"){
+const approveBtn=document.createElement("button"); approveBtn.innerText="Approve"; approveBtn.onclick=()=>updateClaimStatus(i,"Approved");
+const rejectBtn=document.createElement("button"); rejectBtn.innerText="Reject"; rejectBtn.onclick=()=>updateClaimStatus(i,"Rejected");
+actionCell.appendChild(approveBtn); actionCell.appendChild(rejectBtn);
+}else{actionCell.innerText="-";}
+});
+}
+function updateClaimStatus(i,status){window.claimsQueue[i].status=status; renderClaimsTable(); addNotification(`Claim for ${window.claimsQueue[i].patient} ${status}`);}
+
+// --------------- Notifications -----------------
+function toggleNotifications(){
+const panel=document.getElementById('notifications-panel');
+panel.style.display=panel.style.display==='block'?'none':'block';
+}
+function addNotification(msg){
+window.notifications.push(msg);
+const li=document.createElement('li'); li.innerText=msg;
+document.getElementById('notif-list').appendChild(li);
+document.getElementById('notif-count').innerText=window.notifications.length;
+}
+setInterval(()=>addNotification("System check at "+new Date().toLocaleTimeString()),15000);
+</script>
+</body>
+</html>
